@@ -2,17 +2,18 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 
-df0 = pd.read_csv('test1.csv')
+#df0 = pd.read_csv('test1.csv')
 df = pd.read_csv('results_compiled.csv')
-old_data = df0.to_numpy()
+#old_data = df0.to_numpy()
 data = df.to_numpy()
 
 # Find where test1 and test2 break to stitch files together
-csv_break = old_data.shape[0]
+csv_break = 53423
 
 time = data[:, 1].astype(float)
 time[csv_break:] = time[csv_break:] + (csv_break + 781)  # Adjust time for test2 (781 s logging gap)
 voltage_cell1 = 0.5 * data[:, 3].astype(float)
+print(voltage_cell1.shape)
 voltage_cell2 = 0.5 * data[:, 4].astype(float)
 v_nom = 3.7
 v_safe = 2.0
@@ -53,8 +54,8 @@ plt.plot(time, voltage_cell1, label='Cell 1 Voltage', color='blue')
 plt.plot(time, voltage_cell2, label='Cell 2 Voltage', color='orange')
 plt.plot([0, time[-1]], [v_nom, v_nom], 'r--', label='Nominal Voltage Threshold')
 plt.plot([0, time[-1]], [v_safe, v_safe], 'g--', label='Safe Voltage Threshold')
-plt.plot(elbow_time_1, elbow_voltage_1, 'ko', label='Elbow Point Cell 1')
-plt.plot(elbow_time_2, elbow_voltage_2, 'mo', label='Elbow Point Cell 2')
+plt.plot(elbow_time_1, elbow_voltage_1, 'ko', label=f'Elbow Cell 1 ({elbow_time_1:.0f} s, {elbow_voltage_1:.3f} V)')
+plt.plot(elbow_time_2, elbow_voltage_2, 'mo', label=f'Elbow Cell 2 ({elbow_time_2:.0f} s, {elbow_voltage_2:.3f} V)')
 
 plt.title('Cell Voltages Over Time')
 plt.xlabel('Time (s)')
@@ -67,8 +68,8 @@ plt.savefig('cell_voltages_plot.png')
 plt.figure()
 plt.plot(ts1, -3600 * np.gradient(vs1, ts1), label='Cell 1', color='blue')
 plt.plot(ts2, -3600 * np.gradient(vs2, ts2), label='Cell 2', color='orange')
-plt.axvline(elbow_time_1, color='k', linestyle=':', label='Elbow Cell 1')
-plt.axvline(elbow_time_2, color='m', linestyle=':', label='Elbow Cell 2')
+plt.axvline(elbow_time_1, color='k', linestyle=':', label=f'Elbow Cell 1 ({elbow_time_1:.0f} s, {elbow_voltage_1:.3f} V)')
+plt.axvline(elbow_time_2, color='m', linestyle=':', label=f'Elbow Cell 2 ({elbow_time_2:.0f} s, {elbow_voltage_2:.3f} V)')
 plt.title('Voltage Drop Rate Over Time')
 plt.xlabel('Time (s)')
 plt.ylabel('Voltage drop rate (V/h)')
